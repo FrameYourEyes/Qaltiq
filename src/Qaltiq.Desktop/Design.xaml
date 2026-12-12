@@ -18,9 +18,6 @@
     <FontFamily x:Key="UiFont">Segoe UI Variable, Segoe UI</FontFamily>
     <FontFamily x:Key="NumberFont">Segoe UI Variable Display, Segoe UI</FontFamily>
 
-    <Style TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-    </Style>
     <Style TargetType="Label">
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
         <Setter Property="Padding" Value="0,3"/>

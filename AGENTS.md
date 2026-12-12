@@ -1,6 +1,6 @@
 # Qaltiq
 
-- Applies to `FrameYourEyes/Qaltiq`. Use a review branch once `main` exists. Keep binaries in Actions artifacts. Do not change visibility, branch protection, release configuration or project licensing.
+- Applies to `FrameYourEyes/Qaltiq`. Use a review branch and pull request when changes require review. Keep binaries in Actions artifacts. Do not change visibility, branch protection, release configuration or project licensing.
 - Apply Ponytail. Read the affected code, reuse platform features and make the smallest readable change that meets the requirement. Keep validation, accessibility and numerical correctness. Run focused checks before the entire suite.
 - Keep Qaltiq.Core independent of Windows, WPF and filesystem assumptions in calculator logic. Keep platform UI in Qaltiq.Desktop. Use System.Text.Json for local data. Web and cloud are future work only.
 - Preserve the exact approved PNG in `assets/branding/qaltiq-logo.png`. Derive known-size resources only. Use the Qaltiq graphite, silver, navy, blue and cyan palette. Keep purple out of official themes.
