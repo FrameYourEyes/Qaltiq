@@ -24,8 +24,9 @@ public partial class MainWindow
         if (theme == "system")
         {
             using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            theme = key?.GetValue("AppsUseLightTheme") is 0 ? "dark" : "light";
+            theme = key?.GetValue("AppsUseLightTheme") is 0 ? "glass-dark" : "glass";
         }
+        var glass = theme is "glass" or "glass-dark";
 
         string[] palette = theme switch
         {
@@ -33,7 +34,8 @@ public partial class MainWindow
             "graphite" => ["1C1C1E", "232325", "26282C", "303238", "3B3E45", "44474F", "F5F5F7", "BEC2CA", "80BBFF", "007AFF", "101114", "FFA99E"],
             "midnight" => ["101F30", "132335", "172B42", "213851", "304C69", "48617B", "F5F5F7", "B7C8D9", "86BEFF", "007AFF", "101114", "FFA99E"],
             "ocean" => ["10222B", "132A34", "17313C", "20404D", "2B5362", "3D5D6A", "F5F5F7", "B4CAD1", "5FE4F1", "22D3EE", "101114", "FFA99E"],
-            "glass" => ["E0E7EE", "EFF3F8", "F8FAFC", "EDF2F8", "DCE9F6", "A7B7C8", "101F30", "4C6074", "005CB9", "006ADD", "FFFFFF", "A52A1F"],
+            "glass" => ["DCE4EE", "C4F6F9FD", "EFF4FA", "F7FAFF", "D7E5F5", "96A9BC", "101725", "43546A", "0057A8", "0068D9", "FFFFFF", "9C291E"],
+            "glass-dark" => ["182330", "B52B3746", "263447", "354456", "40566D", "60768C", "F5F5F7", "C7D3E1", "9ACBFF", "1671D5", "FFFFFF", "FFA99E"],
             _ => ["101114", "17191E", "1C1C1E", "26282C", "353942", "353942", "F5F5F7", "A8ADB8", "66B0FF", "007AFF", "101114", "FFA99E"]
         };
         for (var i = 0; i < BrushKeys.Length; i++)
@@ -63,7 +65,8 @@ public partial class MainWindow
             if ((Math.Max(luminance, baseLuminance) + .05) / (Math.Min(luminance, baseLuminance) + .05) >= 4.5)
                 resources["Accent"] = accent;
         }
-        if (SystemParameters.HighContrast)
+        var highContrast = SystemParameters.HighContrast;
+        if (highContrast)
         {
             Brush[] high = [SystemColors.WindowBrush, SystemColors.WindowBrush, SystemColors.WindowBrush,
                 SystemColors.ControlBrush, SystemColors.ControlBrush, SystemColors.WindowTextBrush,
@@ -71,16 +74,57 @@ public partial class MainWindow
                 SystemColors.HighlightBrush, SystemColors.HighlightTextBrush, SystemColors.WindowTextBrush];
             for (var i = 0; i < BrushKeys.Length; i++) resources[BrushKeys[i]] = high[i];
         }
-        resources["KeyRadius"] = new CornerRadius(preferences.Radius);
-        resources["KeyPadding"] = new Thickness(9, 5 + preferences.Density * 2, 9, 5 + preferences.Density * 2);
+        glass &= !highContrast;
+        ApplyMaterials(resources, glass, theme == "glass-dark", preferences);
+        resources["KeyRadius"] = new CornerRadius(glass ? Math.Min(28, 12 + preferences.Radius) : preferences.Radius);
+        var keyInset = (glass ? 3 : 5) + preferences.Density * 2;
+        resources["KeyPadding"] = new Thickness(9, keyInset, 9, keyInset);
         resources["KeyMargin"] = new Thickness(3 + preferences.Density);
         resources["UiFont"] = new FontFamily(preferences.Typeface switch
         {
             "mono" => "Consolas", "serif" => "Georgia", _ => "Segoe UI Variable, Segoe UI"
         });
-        var blur = preferences.Blur && preferences.CanvasOpacity < 100 && !SystemParameters.HighContrast
-            && theme is "glass" or "custom";
+        var blur = preferences.Blur && preferences.CanvasOpacity < 100 && !highContrast && (glass || theme == "custom");
         ApplyBackdrop(resources, blur, preferences.CanvasOpacity);
+    }
+
+    private void ApplyMaterials(ResourceDictionary resources, bool glass, bool dark, Preferences preferences)
+    {
+        resources["WindowSheen"] = glass
+            ? Fade(dark ? "#263F6080" : "#B8FFFFFF", dark ? "#00131D28" : "#10A8BBD3") : Brushes.Transparent;
+        resources["Key"] = glass
+            ? Fade(dark ? "#EE47586D" : "#FAFFFFFF", dark ? "#BA293647" : "#BFE8F0FB") : resources["Key"];
+        resources["KeyRim"] = glass
+            ? Fade(dark ? "#6ED1E0F2" : "#FFFFFFFF", dark ? "#4073869C" : "#7896ABC2") : Brushes.Transparent;
+        resources["OperatorFill"] = glass
+            ? Fade(dark ? "#EB385B7A" : "#F2F1F8FF", dark ? "#CF263E57" : "#DBCEE0F6") : resources["Key"];
+        resources["UtilityFill"] = glass
+            ? Fade(dark ? "#D2324051" : "#CBF4F8FD", dark ? "#93243645" : "#A5CCD9E9") : resources["Key"];
+        resources["ReadoutFill"] = glass
+            ? Fade(dark ? "#DE1A2633" : "#F4FFFFFF", dark ? "#E22E3F52" : "#DBEDF4FD") : resources["Surface"];
+        resources["ReadoutRim"] = glass ? resources["KeyRim"] : resources["Line"];
+        resources["ToolbarFill"] = glass ? resources["UtilityFill"] : Brushes.Transparent;
+        resources["ToolbarRim"] = glass ? resources["KeyRim"] : Brushes.Transparent;
+        if (glass) resources["AccentFill"] = Fade("#1371DD", "#0055BC");
+
+        resources["PickerRadius"] = new CornerRadius(glass ? 16 : 7);
+        resources["FieldRadius"] = new CornerRadius(glass ? 10 : 4);
+        resources["PanelRadius"] = new CornerRadius(glass ? 20 : 12);
+        resources["ReadoutRadius"] = new CornerRadius(glass ? 24 : 14);
+        resources["ReadoutPadding"] = glass ? new Thickness(15, 7, 15, 9) : new Thickness(12, 6, 12, 6);
+        resources["ReadoutMargin"] = glass ? new Thickness(3, 0, 3, 9) : new Thickness(3, 0, 3, 7);
+        resources["ContentMargin"] = glass ? new Thickness(16, 8, 16, 15) : new Thickness(12, 5, 12, 12);
+        resources["NavigationMargin"] = glass ? new Thickness(16, 9, 16, 0) : new Thickness(12, 7, 12, 0);
+        resources["NumberKeySize"] = glass ? Math.Clamp(preferences.FontSize + 8d, 20, 27) : Math.Min(18d, preferences.FontSize + 1);
+        resources["OperatorKeySize"] = glass ? Math.Clamp(preferences.FontSize + 7d, 19, 26) : Math.Min(18d, preferences.FontSize + 1);
+        Result.FontSize = glass ? preferences.Compact ? 47 : 56 : 42;
+    }
+
+    private static LinearGradientBrush Fade(string top, string bottom)
+    {
+        var brush = new LinearGradientBrush(MakeBrush(top).Color, MakeBrush(bottom).Color, 90);
+        brush.Freeze();
+        return brush;
     }
 
     private void ApplyBackdrop(ResourceDictionary resources, bool requested, int opacity)
@@ -92,6 +136,8 @@ public partial class MainWindow
         var canvas = ((SolidColorBrush)resources["Canvas"]).Color;
         var dark = Luminance(canvas) < .27 ? 1 : 0;
         _ = DwmSetWindowAttribute(source.Handle, 20, ref dark, sizeof(int));
+        var roundCorners = 2;
+        _ = DwmSetWindowAttribute(source.Handle, 33, ref roundCorners, sizeof(int));
         var backdrop = enabled ? 3 : 1;
         var applied = DwmSetWindowAttribute(source.Handle, 38, ref backdrop, sizeof(int)) == 0;
         enabled &= applied;
@@ -150,7 +196,7 @@ public partial class MainWindow
             WindowStartupLocation = WindowStartupLocation.CenterOwner, ResizeMode = ResizeMode.NoResize,
             FontFamily = FontFamily, FontSize = FontSize
         };
-        dialog.SetResourceReference(BackgroundProperty, "Canvas");
+        dialog.SetResourceReference(BackgroundProperty, "Surface");
         dialog.SetResourceReference(ForegroundProperty, "Ink");
         return dialog;
     }
@@ -236,8 +282,9 @@ public partial class MainWindow
         string[] actions = ["history", "memory", "settings", "theme", "standard", "scientific", "combined", "programmer", "graph", "converter", "dates"];
         var shortcutFields = actions.Select(action => Input(shortcuts, action, 18)).ToArray();
         var about = Tab("about");
-        about.Children.Add(new TextBlock { Text = "Qaltiq 0.1.0\nPrecision. Speed. Simplicity.", LineHeight = 26 });
         var assembly = typeof(App).Assembly;
+        var version = assembly.GetName().Version?.ToString(3);
+        about.Children.Add(new TextBlock { Text = $"Qaltiq {version}\nPrecision. Speed. Simplicity.", LineHeight = 26 });
         var notices = assembly.GetManifestResourceNames().Where(name => name.StartsWith("Qaltiq.Notices.", StringComparison.Ordinal)).ToArray();
         if (notices.Length > 0)
         {

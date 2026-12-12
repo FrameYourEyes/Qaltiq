@@ -134,9 +134,19 @@ public partial class MainWindow : Window
             {
                 button.SetResourceReference(BackgroundProperty, "AccentFill");
                 button.SetResourceReference(ForegroundProperty, "OnAccent");
+                button.SetResourceReference(FontSizeProperty, "OperatorKeySize");
+                button.FontWeight = FontWeights.SemiBold;
             }
             else if (action is "÷" or "×" or "−" or "+" or "^")
+            {
                 button.SetResourceReference(ForegroundProperty, "Accent");
+                button.SetResourceReference(BackgroundProperty, "OperatorFill");
+                button.SetResourceReference(FontSizeProperty, "OperatorKeySize");
+            }
+            else if (action.Length == 1 && (char.IsAsciiDigit(action[0]) || action is "." or ","))
+                button.SetResourceReference(FontSizeProperty, "NumberKeySize");
+            else
+                button.SetResourceReference(BackgroundProperty, "UtilityFill");
             StandardKeys.Children.Add(button);
         }
 
@@ -505,8 +515,8 @@ public partial class MainWindow : Window
     private void RestoreGeometry()
     {
         var p = session.Settings;
-        Width = Math.Clamp(p.Width ?? (p.Compact ? 350 : 561), MinWidth, Math.Max(MinWidth, SystemParameters.VirtualScreenWidth));
-        Height = Math.Clamp(p.Height ?? (p.Compact ? 510 : 666), MinHeight, Math.Max(MinHeight, SystemParameters.VirtualScreenHeight));
+        Width = Math.Clamp(p.Width ?? (p.Compact ? 350 : 440), MinWidth, Math.Max(MinWidth, SystemParameters.VirtualScreenWidth));
+        Height = Math.Clamp(p.Height ?? (p.Compact ? 510 : 640), MinHeight, Math.Max(MinHeight, SystemParameters.VirtualScreenHeight));
         if (p.Left is not { } x || p.Top is not { } y) return;
         var dpi = VisualTreeHelper.GetDpi(this);
         var point = new MonitorPoint((int)Math.Round((x + 45) * dpi.DpiScaleX), (int)Math.Round((y + 22) * dpi.DpiScaleY));

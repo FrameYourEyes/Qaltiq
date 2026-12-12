@@ -10,7 +10,7 @@ Calculatrice Windows hors connexion, en français et en anglais. Le moteur .NET 
 - **Historique et mémoire** — panneaux rétractables, entrées réutilisables et modifiables, recherche, favoris, épingles, notes et import/export. Le menu **⋯** affiche les actions avancées. Les mémoires sont nommables dans leur panneau.
 - **Programmeur, graphique, conversions et dates** — passez d’un mode à l’autre dans le sélecteur. En graphique, saisissez une fonction de `x` par ligne. La molette zoome et le glisser déplace le tracé. Les conversions calculent à la volée et le bouton **Enregistrer** ajoute le résultat à leur historique.
 - **Clavier** — Entrée valide, Échap efface, Ctrl+H ouvre l’historique, Ctrl+M la mémoire et Ctrl+1 à Ctrl+7 changent de mode. Les raccourcis d’actions sont modifiables dans les paramètres. Les raccourcis d’édition restent natifs.
-- **Apparence** — thèmes clair, sombre, Graphite, Midnight, Ocean, Liquid Glass, automatique et personnalisé. Le fond acrylique utilise le système sur Windows 11 22H2 ou ultérieur lorsqu’il est disponible et autorisé. Un fond opaque assure le repli.
+- **Apparence** — le thème automatique adopte Liquid Glass en clair ou en sombre selon Windows. Le thème Liquid Glass fixe la variante claire. Les thèmes classiques et personnalisé restent disponibles dans les paramètres. Le flou d’arrière-plan utilise l’acrylique système sur Windows 11 22H2 ou ultérieur lorsqu’il est autorisé. Le rendu conserve des surfaces givrées en mode opaque.
 
 ## Conventions de calcul
 

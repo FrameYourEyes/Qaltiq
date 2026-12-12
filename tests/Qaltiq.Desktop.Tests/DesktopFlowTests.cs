@@ -70,6 +70,15 @@ public sealed class DesktopFlowTests
             window.Height = 640;
             Pump(window);
             Capture(window, "standard-en-dark", 96);
+            window.ApplyPreferences(new Preferences(Theme: "glass", Language: "en", Mode: CalculatorMode.Standard, ReduceMotion: true));
+            Pump(window);
+            Assert.Equal("56", result.Text);
+            Assert.True(result.FontSize >= 50);
+            Capture(window, "standard-en-glass", 96);
+            window.ApplyPreferences(new Preferences(Theme: "glass", Language: "en", Mode: CalculatorMode.Standard, ReduceMotion: true, Blur: false));
+            window.Width = window.MinWidth;
+            Pump(window);
+            Capture(window, "standard-en-glass-opaque-compact", 144);
             window.Width = 770;
             window.Height = 660;
             mode.SelectedIndex = (int)CalculatorMode.Combined;
@@ -77,7 +86,7 @@ public sealed class DesktopFlowTests
             Assert.Equal("7×8", expression.Text);
             Assert.Equal("56", result.Text);
             Assert.True(Find<ColumnDefinition>(window, "ScienceColumn").ActualWidth > 200);
-            Capture(window, "combined-en-dark", 96);
+            Capture(window, "combined-en-glass", 96);
 
             mode.SelectedIndex = (int)CalculatorMode.Programmer;
             Pump(window);

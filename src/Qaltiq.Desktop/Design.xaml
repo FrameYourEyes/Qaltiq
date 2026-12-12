@@ -12,7 +12,23 @@
     <SolidColorBrush x:Key="AccentFill" Color="#007AFF"/>
     <SolidColorBrush x:Key="OnAccent" Color="#101114"/>
     <SolidColorBrush x:Key="Error" Color="#FFA99E"/>
+    <SolidColorBrush x:Key="WindowSheen" Color="Transparent"/>
+    <SolidColorBrush x:Key="KeyRim" Color="Transparent"/>
+    <SolidColorBrush x:Key="ToolbarFill" Color="Transparent"/>
+    <SolidColorBrush x:Key="ToolbarRim" Color="Transparent"/>
+    <SolidColorBrush x:Key="ReadoutFill" Color="#1C1C1E"/>
+    <SolidColorBrush x:Key="ReadoutRim" Color="#353942"/>
+    <SolidColorBrush x:Key="OperatorFill" Color="#26282C"/>
+    <SolidColorBrush x:Key="UtilityFill" Color="#26282C"/>
     <CornerRadius x:Key="KeyRadius">10</CornerRadius>
+    <CornerRadius x:Key="PickerRadius">7</CornerRadius>
+    <CornerRadius x:Key="FieldRadius">4</CornerRadius>
+    <CornerRadius x:Key="ReadoutRadius">14</CornerRadius>
+    <CornerRadius x:Key="PanelRadius">12</CornerRadius>
+    <Thickness x:Key="ReadoutPadding">12,6</Thickness>
+    <Thickness x:Key="ReadoutMargin">3,0,3,7</Thickness>
+    <Thickness x:Key="ContentMargin">12,5,12,12</Thickness>
+    <Thickness x:Key="NavigationMargin">12,7,12,0</Thickness>
     <Thickness x:Key="KeyPadding">9,5</Thickness>
     <Thickness x:Key="KeyMargin">3</Thickness>
     <FontFamily x:Key="UiFont">Segoe UI Variable, Segoe UI</FontFamily>
@@ -29,11 +45,30 @@
         <Setter Property="CaretBrush" Value="{DynamicResource Ink}"/>
         <Setter Property="SelectionBrush" Value="{DynamicResource AccentFill}"/>
         <Setter Property="Padding" Value="8,5"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Frame" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{DynamicResource FieldRadius}">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" Focusable="False"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                        </Trigger>
+                        <Trigger Property="Validation.HasError" Value="True">
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Error}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style TargetType="Button">
         <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
         <Setter Property="Background" Value="{DynamicResource Key}"/>
-        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KeyRim}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="{DynamicResource KeyPadding}"/>
         <Setter Property="Margin" Value="{DynamicResource KeyMargin}"/>
@@ -87,7 +122,7 @@
                             </ToggleButton.Template>
                         </ToggleButton>
                         <Border x:Name="Frame" IsHitTestVisible="False" Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="7">
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource PickerRadius}">
                             <DockPanel Margin="{TemplateBinding Padding}">
                                 <Path DockPanel.Dock="Right" Data="M 0,0 L 4,4 8,0" Stroke="{DynamicResource Muted}"
                                       StrokeThickness="1.25" VerticalAlignment="Center" Margin="9,0,1,0"/>
@@ -99,7 +134,8 @@
                         <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
                                IsOpen="{TemplateBinding IsDropDownOpen}">
                             <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
-                                    MinWidth="{TemplateBinding ActualWidth}" CornerRadius="6" Padding="2" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                    MinWidth="{TemplateBinding ActualWidth}" CornerRadius="{DynamicResource PickerRadius}"
+                                    Padding="4" MaxHeight="{TemplateBinding MaxDropDownHeight}">
                                 <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto">
                                     <ItemsPresenter/>
                                 </ScrollViewer>
@@ -165,27 +201,82 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <Style x:Key="ScrollPage" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Border Background="Transparent"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Vertical">
+                <Setter Property="Width" Value="9"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="1,2">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource ScrollPage}" Command="ScrollBar.PageUpCommand"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource ScrollPage}" Command="ScrollBar.PageDownCommand"/>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="Grip" CornerRadius="4" Background="{DynamicResource Muted}" Opacity=".52"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Grip" Property="Opacity" Value=".85"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="Grip" Property="Opacity" Value="1"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
     <Style x:Key="PlainButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
         <Setter Property="Padding" Value="7,3"/>
     </Style>
     <Style x:Key="TrafficButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Height" Value="13"/>
-        <Setter Property="Width" Value="13"/>
+        <Setter Property="Height" Value="25"/>
+        <Setter Property="Width" Value="21"/>
         <Setter Property="Padding" Value="0"/>
-        <Setter Property="Margin" Value="0,0,8,0"/>
+        <Setter Property="Margin" Value="0"/>
         <Setter Property="MinHeight" Value="0"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Ellipse x:Name="Circle" Fill="{TemplateBinding Background}" StrokeThickness="2"/>
+                    <Grid Background="Transparent">
+                        <Ellipse x:Name="Circle" Width="13" Height="13" Fill="{TemplateBinding Background}"
+                                 Stroke="#16000000" StrokeThickness="1"/>
+                        <ContentPresenter x:Name="Icon" IsHitTestVisible="False" Opacity="0"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Circle" Property="Stroke" Value="{DynamicResource Ink}"/>
+                            <Setter TargetName="Icon" Property="Opacity" Value="1"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="Circle" Property="Stroke" Value="{DynamicResource Ink}"/>
+                            <Setter TargetName="Icon" Property="Opacity" Value="1"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Circle" Property="Opacity" Value=".6"/>
