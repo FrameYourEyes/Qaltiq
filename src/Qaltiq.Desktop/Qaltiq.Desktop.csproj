@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Qaltiq</AssemblyName>
+    <RootNamespace>Qaltiq.Desktop</RootNamespace>
+    <ApplicationIcon>../../assets/branding/qaltiq.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Qaltiq.Core/Qaltiq.Core.csproj" />
+    <Resource Include="../../assets/branding/qaltiq.ico" Link="qaltiq.ico" />
+    <Resource Include="../../assets/branding/icon-64.png" Link="qaltiq.png" />
+    <InternalsVisibleTo Include="Qaltiq.Desktop.Tests" />
+  </ItemGroup>
+  <Target Name="EmbedRuntimeNotices" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveFrameworkReferences"
+          Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <EmbeddedResource Include="%(ResolvedRuntimePack.PackageDirectory)/LICENSE.TXT"
+                        Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App' And Exists('%(ResolvedRuntimePack.PackageDirectory)/LICENSE.TXT')"
+                        LogicalName="Qaltiq.Notices.DotNet.License.txt" />
+      <EmbeddedResource Include="%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES.TXT"
+                        Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App' And Exists('%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES.TXT')"
+                        LogicalName="Qaltiq.Notices.DotNet.ThirdParty.txt" />
+      <EmbeddedResource Include="%(ResolvedRuntimePack.PackageDirectory)/LICENSE"
+                        Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.WindowsDesktop.App' And Exists('%(ResolvedRuntimePack.PackageDirectory)/LICENSE')"
+                        LogicalName="Qaltiq.Notices.WindowsDesktop.License.txt" />
+    </ItemGroup>
+  </Target>
+</Project>
