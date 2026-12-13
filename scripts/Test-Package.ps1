@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$VerifyInstaller)
+param([switch]$VerifyInstaller, [switch]$VerifyPreferences, [string]$PreviousInstaller)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $portable = Join-Path $root 'artifacts/win-x64/Qaltiq.exe'
@@ -25,6 +25,12 @@ function Assert-Starts([string]$Executable) {
     }
 }
 
+function Invoke-Setup([string]$Executable, [string[]]$Options) {
+    $setupArguments = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/NOICONS') + $Options
+    $setup = Start-Process -FilePath $Executable -WindowStyle Hidden -Wait -PassThru -ArgumentList $setupArguments
+    if ($setup.ExitCode) { throw "Setup failed with code $($setup.ExitCode)." }
+}
+
 $previousBundle = $env:DOTNET_BUNDLE_EXTRACT_BASE_DIR
 $env:DOTNET_BUNDLE_EXTRACT_BASE_DIR = Join-Path $root '.build/bundle-smoke'
 try {
@@ -41,15 +47,67 @@ try {
 
     $target = Join-Path $root ('.build/installer-smoke-' + [Guid]::NewGuid().ToString('N'))
     $appPath = Join-Path $target 'Qaltiq.exe'
+    $data = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Qaltiq'
+    $workspace = Join-Path $data 'workspace.json'
+    $backup = $workspace + '.bak'
+    $pending = Join-Path $data 'reset-preferences'
+    $dataExisted = Test-Path -LiteralPath $data
+    if ($VerifyPreferences -and (@($workspace, $backup, $pending) | Where-Object { Test-Path -LiteralPath $_ })) {
+        throw 'Use -VerifyPreferences only with a Windows account that has no saved Qaltiq data.'
+    }
+
     $installed = $false
+    $fixtureCreated = $false
     try {
-        $setup = Start-Process -FilePath $installer -WindowStyle Hidden -Wait -PassThru -ArgumentList @(
-            '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/NOICONS', ('"/DIR=' + $target + '"'))
-        if ($setup.ExitCode -or !(Test-Path -LiteralPath $appPath)) { throw "Setup failed with code $($setup.ExitCode)." }
+        $initialInstaller = if ($PreviousInstaller) { (Resolve-Path -LiteralPath $PreviousInstaller).Path } else { $installer }
+        Invoke-Setup $initialInstaller @(('"/DIR=' + $target + '"'))
+        if (!(Test-Path -LiteralPath $appPath)) { throw 'Setup did not install Qaltiq.' }
         $installed = $true
+        if ($VerifyPreferences) {
+            [IO.Directory]::CreateDirectory($data) | Out-Null
+            $fixtureCreated = $true
+            $id = [Guid]::NewGuid().ToString()
+            $date = [DateTimeOffset]::UtcNow.ToString('O')
+            @{
+                Version = 1
+                Settings = @{ Language = 'en'; Theme = 'ocean'; Precision = 11 }
+                History = @(@{ Id = $id; Expression = '6*7'; Result = '42'; Created = $date; Updated = $date
+                    Mode = 'Standard'; Settings = @{ Angle = 'Deg'; Precision = 11 }; Note = 'Smoke test' })
+                Memory = @(@{ Id = [Guid]::NewGuid().ToString(); Name = 'Smoke test'; Value = '42' })
+            } | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $workspace
+            Copy-Item -LiteralPath $workspace -Destination $backup
+            $originalHash = (Get-FileHash $workspace).Hash
+            Invoke-Setup $installer @()
+            if ((Get-FileHash $workspace).Hash -ne $originalHash -or (Get-FileHash $backup).Hash -ne $originalHash -or
+                (Test-Path -LiteralPath $pending)) {
+                throw 'An upgrade with default options changed local data.'
+            }
+            if ((Get-FileHash $portable).Hash -ne (Get-FileHash $appPath).Hash) { throw 'The upgrade did not replace the executable.' }
+
+            Invoke-Setup $installer @('/MERGETASKS=!keeppreferences')
+            if (!(Test-Path -LiteralPath $pending) -or (Get-FileHash $workspace).Hash -ne $originalHash) {
+                throw 'Setup did not schedule the selected settings reset.'
+            }
+            Assert-Starts $appPath
+            foreach ($file in @($workspace, $backup)) {
+                $reset = Get-Content -Raw -LiteralPath $file | ConvertFrom-Json
+                if ($reset.Settings.Theme -ne 'system' -or $reset.Settings.Language -ne 'fr' -or
+                    $reset.History[0].Id -ne $id -or $reset.Memory[0].Value -ne '42' -or
+                    (Test-Path -LiteralPath $pending)) {
+                    throw 'Settings were not reset correctly, or local history or memory changed.'
+                }
+            }
+            Write-Host 'In-place upgrade, default preservation, and opt-out reset verified.'
+        }
         if ((Get-FileHash $portable).Hash -ne (Get-FileHash $appPath).Hash) { throw 'Installed executable hash differs from portable build.' }
-        Assert-Starts $appPath
+        if (!$VerifyPreferences) { Assert-Starts $appPath }
     } finally {
+        if ($fixtureCreated) {
+            foreach ($file in @($workspace, $backup, $pending)) {
+                if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
+            }
+            if (!$dataExisted -and !(Get-ChildItem -LiteralPath $data -Force)) { Remove-Item -LiteralPath $data }
+        }
         $uninstaller = Get-ChildItem -LiteralPath $target -Filter 'unins*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($uninstaller) {
             $remove = Start-Process -FilePath $uninstaller.FullName -WindowStyle Hidden -Wait -PassThru -ArgumentList @(

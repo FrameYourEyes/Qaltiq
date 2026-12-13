@@ -7,7 +7,7 @@
     <RootNamespace>Qaltiq.Desktop</RootNamespace>
     <ApplicationIcon>../../assets/branding/qaltiq.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Qaltiq.Core/Qaltiq.Core.csproj" />

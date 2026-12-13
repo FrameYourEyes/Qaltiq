@@ -39,6 +39,8 @@ Sur Windows x64, avec le SDK .NET 10 LTS et PowerShell 7.
 - Portable autonome — `artifacts/win-x64/Qaltiq.exe`
 - Installation par utilisateur et désinstallation — `artifacts/installer/Qaltiq-Setup.exe`
 
+Pour mettre Qaltiq à jour, lancez le nouvel installateur sur l’installation existante. Il reprend le dossier déjà utilisé et remplace l’application. Laissez **Conserver mes paramètres Qaltiq** cochée pour conserver vos réglages. Décochez-la pour rétablir les réglages par défaut au prochain lancement. L’historique, les favoris et les valeurs mémorisées sont conservés dans les deux cas.
+
 Le workflow Windows publie les mêmes fichiers dans l’artefact `Qaltiq-win-x64`. L’exécutable inclut le runtime et peut extraire des composants natifs dans le cache d’exécution .NET. Cible Windows 11 x64 et éditions x64 de Windows 10 prises en charge par le runtime. Les exécutables non signés peuvent déclencher un avertissement SmartScreen. [Compatibilité Windows de .NET](https://learn.microsoft.com/dotnet/core/install/windows)
 
 Dépendances de construction et test — [runtime .NET](https://github.com/dotnet/runtime), [WPF](https://github.com/dotnet/wpf) et [Microsoft Test Platform](https://github.com/microsoft/vstest) sous MIT, [xUnit.net](https://github.com/xunit/xunit) sous Apache-2.0, et [Inno Setup](https://jrsoftware.org/inno-setup) selon sa licence. Qaltiq utilise les polices disponibles dans Windows et ne les redistribue pas.

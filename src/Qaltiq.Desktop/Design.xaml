@@ -255,36 +255,44 @@
         <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
         <Setter Property="Padding" Value="7,3"/>
     </Style>
-    <Style x:Key="TrafficButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Height" Value="25"/>
-        <Setter Property="Width" Value="21"/>
+    <Style x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Height" Value="35"/>
+        <Setter Property="Width" Value="43"/>
+        <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="Margin" Value="0"/>
         <Setter Property="MinHeight" Value="0"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Grid Background="Transparent">
-                        <Ellipse x:Name="Circle" Width="13" Height="13" Fill="{TemplateBinding Background}"
-                                 Stroke="#16000000" StrokeThickness="1"/>
-                        <ContentPresenter x:Name="Icon" IsHitTestVisible="False" Opacity="0"
-                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Grid>
+                    <Border x:Name="Caption" Background="{TemplateBinding Background}" CornerRadius="0,0,6,6"
+                            BorderThickness="1" BorderBrush="Transparent">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Icon" Property="Opacity" Value="1"/>
-                        </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Circle" Property="Stroke" Value="{DynamicResource Ink}"/>
-                            <Setter TargetName="Icon" Property="Opacity" Value="1"/>
+                            <Setter TargetName="Caption" Property="BorderBrush" Value="{DynamicResource Accent}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Circle" Property="Opacity" Value=".6"/>
+                            <Setter TargetName="Caption" Property="Opacity" Value=".75"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Hover}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="CloseCaptionButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="#C42B1C"/>
+                <Setter Property="Foreground" Value="White"/>
+            </Trigger>
+        </Style.Triggers>
     </Style>
     <Style TargetType="CheckBox">
         <Setter Property="Foreground" Value="{DynamicResource Ink}"/>

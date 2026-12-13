@@ -20,23 +20,37 @@
             <Border Grid.RowSpan="3" Background="{DynamicResource WindowSheen}" IsHitTestVisible="False"/>
             <Border Background="{DynamicResource Shell}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
                 <Grid Margin="15,0,12,0">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center"
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,-12,0"
                                 shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                        <Button x:Name="CloseButton" Style="{StaticResource TrafficButton}" Background="#FF6059" Click="CloseWindow">
-                            <Path Data="M 0,0 L 4,4 M 4,0 L 0,4" Stroke="#720D09" StrokeThickness="1.25"/>
+                        <Button x:Name="MinButton" Style="{StaticResource CaptionButton}" Click="MinimizeWindow">
+                            <Path Data="M 0,5 H 10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.1"/>
                         </Button>
-                        <Button x:Name="MinButton" Style="{StaticResource TrafficButton}" Background="#FFBD2E" Click="MinimizeWindow">
-                            <Path Data="M 0,0 L 5,0" Stroke="#664300" StrokeThickness="1.25"/>
+                        <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" Click="MaximizeWindow">
+                            <Path Width="13" Height="13"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.05">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="Data" Value="M 1.5,1.5 H 10.5 V 10.5 H 1.5 Z"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                                                <Setter Property="Data" Value="M 4.5,3 V 1.5 H 11.5 V 8.5 H 10 M 1.5,4.5 H 8.5 V 11.5 H 1.5 Z"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
                         </Button>
-                        <Button x:Name="MaxButton" Style="{StaticResource TrafficButton}" Background="#28CA42" Click="MaximizeWindow">
-                            <Path Data="M 0,2 L 0,0 2,0 M 5,3 L 5,5 3,5" Stroke="#064E16" StrokeThickness="1.2"/>
+                        <Button x:Name="CloseButton" Style="{StaticResource CloseCaptionButton}" Click="CloseWindow">
+                            <Path Data="M 0,0 L 9,9 M 9,0 L 0,9"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.1"/>
                         </Button>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Image Source="qaltiq.png" Width="25" Height="25" Margin="0,0,5,0"/>
                         <TextBlock Text="Qaltiq" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </StackPanel>
-                    <Button x:Name="SettingsButton" HorizontalAlignment="Right" VerticalAlignment="Center"
+                    <Button x:Name="SettingsButton" HorizontalAlignment="Left" VerticalAlignment="Center"
                             Style="{StaticResource PlainButton}" Click="OpenSettings"
                             shell:WindowChrome.IsHitTestVisibleInChrome="True">
                         <Path Width="16" Height="16" Stretch="Uniform" StrokeThickness="1.4"

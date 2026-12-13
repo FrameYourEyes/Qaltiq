@@ -39,6 +39,21 @@ public sealed class DesktopFlowTests
         {
             window.Show();
             Pump(window);
+            var minimize = Find<Button>(window, "MinButton");
+            var maximize = Find<Button>(window, "MaxButton");
+            var close = Find<Button>(window, "CloseButton");
+            var left = minimize.TranslatePoint(new Point(), window).X;
+            Assert.True(left > window.ActualWidth / 2);
+            Assert.True(maximize.TranslatePoint(new Point(), window).X > left);
+            Assert.True(close.TranslatePoint(new Point(), window).X > maximize.TranslatePoint(new Point(), window).X);
+            Click(maximize);
+            Assert.Equal(WindowState.Maximized, window.WindowState);
+            Click(maximize);
+            Assert.Equal(WindowState.Normal, window.WindowState);
+            Click(minimize);
+            Assert.Equal(WindowState.Minimized, window.WindowState);
+            window.WindowState = WindowState.Normal;
+            Pump(window);
             var expression = Find<TextBox>(window, "Expression");
             var result = Find<TextBox>(window, "Result");
             var mode = Find<ComboBox>(window, "ModePicker");
@@ -124,11 +139,25 @@ public sealed class DesktopFlowTests
                 Assert.Equal("56", result.Text);
                 Capture(window, "scientific-fr-" + theme, theme is "light" or "custom" ? 192 : 96);
             }
-            window.Close();
+            Click(close);
+            Assert.False(window.IsVisible);
             var restored = WorkspaceFiles.Load(workspace, out var warning);
             Assert.Null(warning);
             Assert.Single(restored.Memory);
             Assert.Contains(restored.History, entry => entry.Expression == "7×8" && entry.Result == "56");
+            var pendingReset = Path.Combine(path, "reset-preferences");
+            File.WriteAllText(pendingReset, "reset");
+            var afterUpdate = new MainWindow(workspace);
+            try
+            {
+                var reset = WorkspaceFiles.Load(workspace, out warning);
+                Assert.Null(warning);
+                Assert.Equal(new Preferences(), reset.Settings);
+                Assert.Equal(restored.History.ToArray(), reset.History.ToArray());
+                Assert.Equal(restored.Memory.ToArray(), reset.Memory.ToArray());
+                Assert.False(File.Exists(pendingReset));
+            }
+            finally { afterUpdate.Close(); }
         }
         finally
         {

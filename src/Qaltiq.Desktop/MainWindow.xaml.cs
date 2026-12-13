@@ -49,7 +49,7 @@ public partial class MainWindow : Window
     internal MainWindow(string workspace)
     {
         this.workspace = workspace;
-        session = new(WorkspaceFiles.Load(workspace, out var recovery));
+        session = new(LoadWorkspace(workspace, out var recovery));
         backupSafe = recovery is null;
         InitializeComponent();
         Loaded += (_, _) => { if (recovery is not null) Notify(recovery); };
@@ -57,6 +57,27 @@ public partial class MainWindow : Window
         autosave.Tick += (_, _) => { autosave.Stop(); Save(); };
         SystemEvents.UserPreferenceChanged += SystemPreferencesChanged;
         SystemParameters.StaticPropertyChanged += AccessibilityChanged;
+    }
+
+    private static WorkspaceData LoadWorkspace(string workspace, out string? recovery)
+    {
+        var data = WorkspaceFiles.Load(workspace, out recovery);
+        var pendingReset = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(workspace))!, "reset-preferences");
+        if (!File.Exists(pendingReset) || recovery == "recoveryFailed") return data;
+
+        try
+        {
+            var reset = data with { Settings = new Preferences() };
+            WorkspaceFiles.Save(workspace, reset, refreshBackup: false);
+            WorkspaceFiles.Save(workspace + ".bak", reset, refreshBackup: false);
+            File.Delete(pendingReset);
+            return reset;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            recovery = "settingsResetFailed";
+            return WorkspaceFiles.Load(workspace, out _);
+        }
     }
 
     private string L(string key) => Strings.Get(session.Settings.Language, key);

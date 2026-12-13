@@ -29,6 +29,7 @@ internal static class Strings
         ["recovered"] = ("Sauvegarde locale récupérée.", "Local backup recovered."),
         ["recoveryFailed"] = ("Données locales illisibles. Les fichiers d’origine sont conservés.", "Local data could not be read. Original files are preserved."),
         ["saveError"] = ("Échec de l’enregistrement local.", "Could not save local data."),
+        ["settingsResetFailed"] = ("La réinitialisation des paramètres n’a pas pu être terminée.", "Could not finish resetting settings."),
         ["fileError"] = ("Fichier inaccessible, invalide ou trop volumineux.", "The file could not be read or written, is invalid, or is too large."),
         ["clipboardError"] = ("Presse-papiers indisponible.", "Clipboard unavailable."),
         ["clear"] = ("Tout effacer", "Clear all"), ["entryClear"] = ("Effacer la dernière saisie", "Clear last entry"),
